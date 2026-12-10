@@ -1,0 +1,7 @@
+name: f2_embeddings_pq_example
+phase: 2
+hypothesis: H1
+seed: [0, 1, 2]
+encoder: {name: clip, model: ViT-B-32, pretrained: laion2b_s34b_b79k}
+quantization: {method: pq, m: [8, 16, 32], nbits: 8}
+eval: {split: gallery_test, k: 10, rerank: false}

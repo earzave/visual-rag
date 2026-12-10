@@ -1,0 +1,6 @@
+coco_root: ../data/coco
+out_dir: ../results/splits
+seed: 1234
+gallery_size: 10000   # galería de evaluación (sección 10)
+val_fraction: 0.2     # parte de la galería usada para ajustar hiperparámetros
+phash_max_distance: 3 # Hamming sobre phash de 64 bits; debe ser < 4

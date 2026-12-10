@@ -1,0 +1,10 @@
+.PHONY: up down logs psql setup test lint coco splits
+up:      ; cp -n .env.example .env || true; docker compose up -d
+down:    ; docker compose down
+logs:    ; docker compose logs -f
+psql:    ; docker compose exec postgres psql -U visualrag
+setup:   ; cd research && python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
+test:    ; cd research && PYTHONPATH=src python -m pytest -q
+lint:    ; cd research && ruff check src tests
+coco:    ; cd research && python -m visualrag.data.coco --root ../data/coco
+splits:  ; cd research && python -m visualrag.data.build_splits --config configs/splits.yaml
