@@ -3,9 +3,9 @@
 Laboratorio experimental: ¿puede una misma representación discreta (codebook) servir para **buscar** y para **almacenar/reconstruir** imágenes? Ver `docs/PROJECT.md`.
 
 ## Estado
-- [x] Fase 0 (en curso): monorepo, infra, esquema, splits con deduplicación
-- [ ] F0-T5 revisión de literatura (ADR 0001) — manual
-- [ ] F0-T6 hardware (ADR 0002) — completar con tu máquina
+- [x] Fase 0: monorepo, infra, esquema, splits con deduplicación
+- [x] F0-T5 revisión de literatura (ADR 0001): hecha sobre abstracts; hallazgos y correcciones al documento
+- [ ] F0-T6 hardware (ADR 0002): correr `research/scripts/hardware_report.py --bench` en tu máquina y pegar el resultado
 - [x] Fase 1 (código listo, falta correr con COCO real): ingesta, CLIP/SigLIP, Qdrant, arnés de evaluación, almacenamiento
 - [ ] Fase 1 DoD: tabla baseline en `results/f1/` y umbrales de la sección 11.2 recalibrados
 
