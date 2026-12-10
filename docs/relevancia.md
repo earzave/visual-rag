@@ -1,4 +1,6 @@
-# Definición de relevancia (propuesta para decidir en Fase 0 — decisión abierta #2)
+# Definición de relevancia v1 (aceptada para la Fase 1 — decisión abierta #2)
+
+> Ganancia graduada **lineal** en NDCG. Recall@10 se reporta estándar y además `recall_capped@10` (dividido por min(#relevantes, 10)) y `hit@10`, porque en consultas por categorías hay muchos relevantes.
 
 Se fija **antes de medir** y no cambia durante el proyecto.
 

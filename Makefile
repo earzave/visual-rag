@@ -1,4 +1,4 @@
-.PHONY: up down logs psql setup test lint coco splits
+.PHONY: ingest f1 f1-smoke up down logs psql setup test lint coco splits
 up:      ; cp -n .env.example .env || true; docker compose up -d
 down:    ; docker compose down
 logs:    ; docker compose logs -f
@@ -8,3 +8,6 @@ test:    ; cd research && PYTHONPATH=src python -m pytest -q
 lint:    ; cd research && ruff check src tests
 coco:    ; cd research && python -m visualrag.data.coco --root ../data/coco
 splits:  ; cd research && python -m visualrag.data.build_splits --config configs/splits.yaml
+ingest:  ; cd research && python -m visualrag.data.ingest
+f1:      ; cd research && python experiments/f1_baseline.py --config configs/f1_baseline.yaml
+f1-smoke: ; cd research && python experiments/f1_baseline.py --config configs/f1_baseline.yaml --max-images 500

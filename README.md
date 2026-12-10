@@ -6,7 +6,8 @@ Laboratorio experimental: ¿puede una misma representación discreta (codebook) 
 - [x] Fase 0 (en curso): monorepo, infra, esquema, splits con deduplicación
 - [ ] F0-T5 revisión de literatura (ADR 0001) — manual
 - [ ] F0-T6 hardware (ADR 0002) — completar con tu máquina
-- [ ] Fase 1: ingesta + baseline CLIP/SigLIP + Qdrant
+- [x] Fase 1 (código listo, falta correr con COCO real): ingesta, CLIP/SigLIP, Qdrant, arnés de evaluación, almacenamiento
+- [ ] Fase 1 DoD: tabla baseline en `results/f1/` y umbrales de la sección 11.2 recalibrados
 
 ## Arranque rápido
 ```bash
@@ -15,6 +16,9 @@ make setup         # venv de Python + dependencias base
 make test          # tests de dedup/splits
 make coco          # ~20 GB: train2017 + val2017 + anotaciones
 make splits        # results/splits/{splits.csv,duplicates_report.json}
+make ingest        # originales -> MinIO, metadatos -> Postgres (galería)
+make f1-smoke      # baseline con 500 imágenes (requiere extra ml: pip install -e ".[ml,services]")
+make f1            # baseline completo: results/f1/*.json
 ```
 Consolas: Qdrant http://localhost:6333/dashboard · MinIO http://localhost:9001 · Postgres `make psql`.
 

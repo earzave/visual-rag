@@ -1,0 +1,14 @@
+coco_root: ../data/coco
+splits_csv: ../results/splits/splits.csv
+split: gallery_test
+out_dir: ../results/f1
+cache_dir: ../data/embeddings
+qdrant_url: http://localhost:6333   # ":memory:" para pruebas sin servidor
+seed: 1234
+k: 10
+n_image_queries: 1000
+min_jaccard: 0.5
+storage_sample: 1000
+encoders:
+  - {model_name: ViT-B-32, pretrained: laion2b_s34b_b79k}
+  - {model_name: ViT-B-16-SigLIP, pretrained: webli}

@@ -11,3 +11,4 @@ dist/
 mlruns/
 *.pt
 *.ckpt
+research/*.egg-info/

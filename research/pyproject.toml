@@ -13,16 +13,18 @@ dependencies = [
   "pyyaml>=6.0",
   "requests>=2.32",
   "tqdm>=4.66",
+  "qdrant-client>=1.10",
 ]
 
 [project.optional-dependencies]
 ml = ["torch>=2.3", "torchvision", "open_clip_torch", "transformers", "faiss-cpu", "compressai", "lpips", "scikit-image"]
-services = ["qdrant-client", "psycopg[binary]", "minio", "fastapi", "uvicorn"]
+services = ["psycopg[binary]", "minio", "fastapi", "uvicorn"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.scripts]
 visualrag-splits = "visualrag.data.build_splits:main"
 visualrag-coco = "visualrag.data.coco:main"
+visualrag-ingest = "visualrag.data.ingest:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
