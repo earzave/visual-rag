@@ -1,0 +1,21 @@
+{
+  "hypotheses": {
+    "H1": {
+      "status": "sin datos",
+      "evidence": "falta results/f2 (correr la Fase 2)"
+    },
+    "H2": {
+      "status": "sin datos",
+      "evidence": "falta results/f4 (correr la Fase 4)"
+    },
+    "H3": {
+      "status": "sin datos",
+      "evidence": "falta results/f4 (correr la Fase 4)"
+    },
+    "H4": {
+      "status": "sin datos",
+      "evidence": "falta results/f5 (correr la Fase 5)"
+    }
+  },
+  "recommendation": "Completar la medición de la Fase 4 (decoder de píxeles) antes de decidir: sin ella H2 y H3 no están resueltas."
+}
