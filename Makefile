@@ -1,4 +1,4 @@
-.PHONY: f4 f4-decoder f3 f2 ingest f1 f1-smoke up down logs psql setup test lint coco splits
+.PHONY: f5 f4 f4-decoder f3 f2 ingest f1 f1-smoke up down logs psql setup test lint coco splits
 up:      ; cp -n .env.example .env || true; docker compose up -d
 down:    ; docker compose down
 logs:    ; docker compose logs -f
@@ -15,3 +15,4 @@ f2:      ; cd research && python experiments/f2_embeddings.py --config configs/f
 f3:      ; cd research && python experiments/f3_compression.py --config configs/f3_compression.yaml
 f4:      ; cd research && python experiments/f4_shared_codebook.py --config configs/f4_shared_codebook.yaml
 f4-decoder: ; cd research && python experiments/f4_decoder.py --config configs/f4_shared_codebook.yaml
+f5:      ; cd research && python experiments/f5_adaptive.py --config configs/f5_adaptive.yaml
