@@ -1,0 +1,34 @@
+# Fase 4: diccionario visual compartido (H2, H3)
+coco_root: ../data/coco
+splits_csv: ../results/splits/splits.csv
+split: gallery_test
+train_split: train_pool
+n_train_images: 5000         # imágenes disjuntas para codebooks y mapa a CLIP
+n_train_patches: 1000000     # parches muestreados para entrenar cada codebook
+out_dir: ../results/f4
+cache_dir: ../data/embeddings
+seed: 1234
+seeds: [0, 1, 2]
+k: 10
+n_image_queries: 1000
+min_jaccard: 0.5
+ridge_alpha: 0.001
+clip: {model_name: ViT-B-32, pretrained: laion2b_s34b_b79k}
+patch: {model: facebook/dinov2-small, size: 224}
+baseline_jpeg_quality: 75    # baseline separado: JPEG recomprimido + embedding FP32
+methods:
+  - {method: vq, k: 256}
+  - {method: vq, k: 1024}
+  - {method: vq, k: 4096}
+  - {method: vq, k: 16384}
+  - {method: rvq, ks: [1024, 1024]}
+  - {method: rvq, ks: [1024, 1024, 1024]}
+  - {method: rvq, ks: [256, 256, 256, 256]}
+  - {method: hier, k_sem: 256, k_tex: 16}
+  - {method: hier, k_sem: 256, k_tex: 64}
+  - {method: hier, k_sem: 1024, k_tex: 16}
+decoder:                      # f4_decoder.py (requiere torch)
+  methods: [vq_k4096, rvq_1024x1024x1024, hier_s256_t64]   # nombres de método a evaluar con decoder
+  epochs: 20
+  n_eval: 500
+  f3_curves: ../results/f3/f3_curves.csv

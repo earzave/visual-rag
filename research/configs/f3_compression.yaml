@@ -6,6 +6,7 @@ train_split: train_pool
 out_dir: ../results/f3
 seed: 1234
 n_eval_images: 500          # subconjunto fijo de gallery_test (por semilla)
+classic_resize: 224        # además de resolución original, curva JPEG/WebP a 224×224 (referencia de H2 en Fase 4)
 lpips: true                 # requiere torch + lpips
 classic:
   jpeg: [10, 20, 30, 50, 70, 90]

@@ -46,6 +46,11 @@ def evaluate_quantizer(q: Quantizer, gallery: np.ndarray, train: np.ndarray,
     return res
 
 
+def _ratio(a: float, b: float) -> float:
+    """a/b; NaN si el baseline es 0 (conjunto sin señal: no permite comparar)."""
+    return a / b if b > 0 else float("nan")
+
+
 def relative_to_baseline(results: dict[str, dict], baseline: str = "fp32", k: int = 10) -> None:
     """Agrega `rel_recall`, `rel_ndcg` y `compression` (vs baseline) in-place."""
     base = results[baseline]
@@ -53,8 +58,8 @@ def relative_to_baseline(results: dict[str, dict], baseline: str = "fp32", k: in
         r["compression"] = base["total_bytes_per_vector"] / r["total_bytes_per_vector"]
         r["rel"] = {
             name: {
-                "recall": m[f"recall@{k}"] / base["sets"][name][f"recall@{k}"],
-                "ndcg": m[f"ndcg@{k}"] / base["sets"][name][f"ndcg@{k}"],
+                "recall": _ratio(m[f"recall@{k}"], base["sets"][name][f"recall@{k}"]),
+                "ndcg": _ratio(m[f"ndcg@{k}"], base["sets"][name][f"ndcg@{k}"]),
             }
             for name, m in r["sets"].items()
         }
@@ -69,10 +74,11 @@ def h1_verdict(results: dict[str, dict], min_ratio: float = 8.0, min_rel_recall:
         if name.endswith("+rerank"):
             continue
         sets = [s for s in primary if s in r["rel"]]
-        worst = min(r["rel"][s]["recall"] for s in sets)
+        vals = [r["rel"][s]["recall"] for s in sets]
+        worst = float("nan") if any(np.isnan(v) for v in vals) else min(vals)
         if r["compression"] >= min_ratio and worst >= min_rel_recall:
             ok.append(name)
-        if r["compression"] >= min_ratio and (best is None or worst > best[1]):
+        if r["compression"] >= min_ratio and not np.isnan(worst) and (best is None or worst > best[1]):
             best = (name, worst)
     return {"supported": bool(ok), "methods_meeting_criteria": ok,
             "best_at_min_ratio": None if best is None else {"method": best[0], "worst_rel_recall": best[1]},

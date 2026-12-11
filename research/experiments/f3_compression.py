@@ -89,6 +89,8 @@ def main() -> None:
     rows: list[dict] = []
     for fmt, qs in cfg["classic"].items():
         rows += classic.sweep(eval_paths, fmt, qs, lpips_fn)
+        if cfg.get("classic_resize"):  # referencia a resolución fija, comparable con la Fase 4
+            rows += classic.sweep(eval_paths, fmt, qs, lpips_fn, resize=cfg["classic_resize"])
 
     ca = cfg.get("compressai", {})
     if ca.get("enabled"):

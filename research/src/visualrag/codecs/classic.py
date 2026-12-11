@@ -25,8 +25,11 @@ def roundtrip(im: Image.Image, fmt: str, quality: int) -> tuple[int, Image.Image
 
 
 def sweep(paths: Sequence[Path], fmt: str, qualities: Sequence[int],
-          lpips_fn: Lpips | None = None) -> list[dict]:
-    """Curva tasa-calidad promediada sobre `paths` para un formato."""
+          lpips_fn: Lpips | None = None, resize: int | None = None) -> list[dict]:
+    """Curva tasa-calidad promediada sobre `paths` para un formato.
+
+    `resize`: si se indica, las imágenes se reescalan a resize×resize antes de comprimir, para
+    comparar con métodos que trabajan a resolución fija (VQ-VAE, decoder de la Fase 4)."""
     rows = []
     for q in qualities:
         acc = {"bytes": [], "bpp": [], "t_enc": [], "t_dec": []}
@@ -34,6 +37,8 @@ def sweep(paths: Sequence[Path], fmt: str, qualities: Sequence[int],
         for p in paths:
             with Image.open(p) as im:
                 ref = im.convert("RGB")
+            if resize:
+                ref = ref.resize((resize, resize), Image.BICUBIC)
             size, dec, te, td = roundtrip(ref, fmt, q)
             acc["bytes"].append(size)
             acc["bpp"].append(8.0 * size / (ref.width * ref.height))
@@ -42,7 +47,8 @@ def sweep(paths: Sequence[Path], fmt: str, qualities: Sequence[int],
             for k, v in all_metrics(ref, dec, lpips_fn).items():
                 met.setdefault(k, []).append(v)
         mean = lambda xs: float(sum(xs) / len(xs))  # noqa: E731
-        rows.append({"method": f"{fmt}_q{q}", "family": fmt, "param": q,
+        fam = f"{fmt}_{resize}" if resize else fmt
+        rows.append({"method": f"{fam}_q{q}", "family": fam, "param": q,
                      "bytes": mean(acc["bytes"]), "bpp": mean(acc["bpp"]),
                      "t_encode_s": mean(acc["t_enc"]), "t_decode_s": mean(acc["t_dec"]),
                      **{k: mean([x for x in v if x != float("inf")] or [99.0]) for k, v in met.items()},
