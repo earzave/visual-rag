@@ -32,16 +32,22 @@ class Dinov2PatchEncoder:
         a = np.asarray(im.convert("RGB").resize((self.size, self.size), Image.BICUBIC), dtype=np.float32) / 255.0
         return ((a - self.mean) / self.std).transpose(2, 0, 1)
 
+    def _run(self, batch: list[np.ndarray]) -> np.ndarray:
+        x = self.torch.from_numpy(np.stack(batch)).to(self.device)
+        with self.torch.no_grad():
+            h = self.model(pixel_values=x).last_hidden_state[:, 1:]  # sin CLS
+        return h.half().cpu().numpy()
+
+    def encode_images(self, images: Sequence[Image.Image]) -> np.ndarray:
+        return np.concatenate([self._run([self._prep(im) for im in images[s : s + self.batch_size]])
+                               for s in range(0, len(images), self.batch_size)])
+
     def encode_paths(self, paths: Sequence[Path]) -> np.ndarray:
-        torch = self.torch
         outs = []
         for s in range(0, len(paths), self.batch_size):
             batch = []
             for p in paths[s : s + self.batch_size]:
                 with Image.open(p) as im:
                     batch.append(self._prep(im))
-            x = torch.from_numpy(np.stack(batch)).to(self.device)
-            with torch.no_grad():
-                h = self.model(pixel_values=x).last_hidden_state[:, 1:]  # sin CLS
-            outs.append(h.half().cpu().numpy())
+            outs.append(self._run(batch))
         return np.concatenate(outs)

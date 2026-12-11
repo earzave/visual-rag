@@ -193,3 +193,42 @@ def fit_method(spec: dict, train: np.ndarray, seed: int):
             return c, m.decode(c)
         return m, ed, [m.k_sem, m.k_tex]
     raise ValueError(kind)
+
+
+def adapter(model):
+    """(encode, decode) separados para un modelo ya entrenado (lo que necesita el servicio)."""
+    if isinstance(model, Hierarchical):
+        return (lambda x: model.encode(l2norm(x.astype(np.float32)), x.astype(np.float32))), model.decode
+    return (lambda x: model.encode(x.astype(np.float32))), model.decode
+
+
+def code_ks(model) -> list[int]:
+    if isinstance(model, VQ):
+        return [model.k]
+    if isinstance(model, RVQ):
+        return list(model.ks)
+    return [model.k_sem, model.k_tex]
+
+
+def save_model(model, path) -> None:
+    if isinstance(model, VQ):
+        np.savez(path, kind="vq", c=model.centroids)
+    elif isinstance(model, RVQ):
+        np.savez(path, kind="rvq", ks=np.array(model.ks), **{f"b{i}": b for i, b in enumerate(model.books)})
+    else:
+        np.savez(path, kind="hier", sem=model.sem_book, tex=model.tex_books)
+
+
+def load_model(path):
+    z = np.load(path, allow_pickle=False)
+    kind = str(z["kind"])
+    if kind == "vq":
+        m = VQ(len(z["c"]))
+        m.centroids = z["c"]
+    elif kind == "rvq":
+        m = RVQ([int(k) for k in z["ks"]])
+        m.books = [z[f"b{i}"] for i in range(len(m.ks))]
+    else:
+        m = Hierarchical(len(z["sem"]), z["tex"].shape[1])
+        m.sem_book, m.tex_books = z["sem"], z["tex"]
+    return m

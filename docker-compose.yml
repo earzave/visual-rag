@@ -50,6 +50,43 @@ services:
     volumes: ["./infra/minio/init.sh:/init.sh:ro"]
     entrypoint: ["/bin/sh", "/init.sh"]
 
+  research:
+    build: ./research
+    environment:
+      VISUALRAG_MODE: ${VISUALRAG_MODE:-demo}   # demo = sin modelos (prueba el flujo); real = CLIP + Qdrant + MinIO + Postgres
+      QDRANT_URL: http://qdrant:6333
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-visualrag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-visualrag}
+      POSTGRES_DB: ${POSTGRES_DB:-visualrag}
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-visualrag}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-visualrag-secret}
+      VISUALRAG_ARTIFACTS: /artifacts
+    volumes: ["./artifacts:/artifacts:ro"]
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      qdrant: { condition: service_started }
+      minio-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: ./api
+    environment:
+      RESEARCH_URL: http://research:8000
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-visualrag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-visualrag}
+      POSTGRES_DB: ${POSTGRES_DB:-visualrag}
+    ports: ["3000:3000"]
+    depends_on:
+      research: { condition: service_healthy }
+
 volumes:
   pgdata:
   qdrantdata:

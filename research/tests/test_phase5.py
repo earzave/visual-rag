@@ -113,6 +113,9 @@ class FakePatch:
     def encode_paths(self, paths):
         return np.stack([_patches(Path(p).stem) for p in paths])
 
+    def encode_images(self, images):
+        return np.stack([_patches(str(im.getpixel((0, 0)))) for im in images])
+
 
 class FakeClip:
     name, dim = "fakeclip", 24
@@ -184,3 +187,25 @@ def test_f5_pipeline_end_to_end(tmp_path, monkeypatch):
     assert set(run["h4"]) == {"region2img", "text2img"}
     assert len(run["h4"]["region2img"]["adaptive_random_25-50-25"]["gain_per_seed"]) == 3
     assert (tmp_path / "out" / "f5_summary.csv").exists()
+
+
+def test_export_artifacts_and_service_load(tmp_path, monkeypatch):
+    from visualrag.service.artifacts import load_codec
+    root, csv_path = _make_coco(tmp_path)
+    cfg = dict(coco_root=str(root), splits_csv=str(csv_path), train_split="train_pool", n_train_images=60,
+               n_train_patches=900, cache_dir=str(tmp_path / "cache"), seed=1, seeds=[0], ridge_alpha=1e-4,
+               clip={"model_name": "x", "pretrained": "y"}, patch={"model": "m", "size": 64},
+               methods=[{"method": "vq", "k": 16}])
+    cp = tmp_path / "c.yaml"
+    cp.write_text(yaml.safe_dump(cfg))
+    out = tmp_path / "art"
+    monkeypatch.setattr(sys, "argv", ["x", "--config", str(cp), "--method", "vq_k16", "--out", str(out)])
+    spec = importlib.util.spec_from_file_location("exp", Path(__file__).parents[1] / "experiments" / "export_artifacts.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.main(clip_factory=lambda s: FakeClip(), patch_factory=lambda s: FakePatch())
+    assert (out / "codebook.npz").exists() and (out / "ridge.npz").exists()
+    codec = load_codec(out, FakePatch(), window=2, stride=2)
+    codes = codec.encode(Image.new("RGB", (64, 64), (10, 20, 30)))
+    assert codes.shape == (16, 1) and codec.embedding(codes).shape == (24,)
+    assert codec.window_vectors(codes).shape == (4, 24)

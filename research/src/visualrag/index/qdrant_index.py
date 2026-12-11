@@ -48,6 +48,15 @@ class GlobalIndex:
         ids = [int(p.id) for p in res if exclude is None or int(p.id) != exclude]
         return ids[:k]
 
+    def search_scored(self, vector: np.ndarray, limit: int = 10) -> list[tuple[int, float, dict]]:
+        res = self.client.query_points(self.name, query=vector.tolist(), limit=limit, with_payload=True).points
+        return [(int(p.id), float(p.score), dict(p.payload or {})) for p in res]
+
+    def ensure(self) -> None:
+        if not self.client.collection_exists(self.name):
+            self.client.create_collection(
+                self.name, vectors_config=VectorParams(size=self.dim, distance=Distance.COSINE))
+
     def search_many(self, vectors: np.ndarray, k: int = 10,
                     exclude: Sequence[int | None] | None = None) -> tuple[list[list[int]], list[float]]:
         rankings, lat = [], []

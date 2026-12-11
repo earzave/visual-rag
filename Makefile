@@ -1,5 +1,5 @@
-.PHONY: f5 f4 f4-decoder f3 f2 ingest f1 f1-smoke up down logs psql setup test lint coco splits
-up:      ; cp -n .env.example .env || true; docker compose up -d
+.PHONY: benchmark report load-results export-artifacts f5 f4 f4-decoder f3 f2 ingest f1 f1-smoke up down logs psql setup test lint coco splits
+up:      ; cp -n .env.example .env || true; docker compose up -d --build
 down:    ; docker compose down
 logs:    ; docker compose logs -f
 psql:    ; docker compose exec postgres psql -U visualrag
@@ -16,3 +16,7 @@ f3:      ; cd research && python experiments/f3_compression.py --config configs/
 f4:      ; cd research && python experiments/f4_shared_codebook.py --config configs/f4_shared_codebook.yaml
 f4-decoder: ; cd research && python experiments/f4_decoder.py --config configs/f4_shared_codebook.yaml
 f5:      ; cd research && python experiments/f5_adaptive.py --config configs/f5_adaptive.yaml
+benchmark: ; cd research && python experiments/run_all.py
+report:  ; cd research && python experiments/f7_report.py
+load-results: ; cd research && python scripts/load_results_to_pg.py
+export-artifacts: ; cd research && python experiments/export_artifacts.py --method vq_k4096 --decoder
