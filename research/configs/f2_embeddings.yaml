@@ -1,0 +1,24 @@
+# Fase 2: compresión de embeddings (H1). Reutiliza galería y consultas de la Fase 1.
+coco_root: ../data/coco
+splits_csv: ../results/splits/splits.csv
+split: gallery_test
+train_split: train_pool      # PQ/INT8 se entrenan con imágenes disjuntas de la galería
+n_train: 20000
+out_dir: ../results/f2
+cache_dir: ../data/embeddings
+seed: 1234
+k: 10
+n_image_queries: 1000
+min_jaccard: 0.5
+rerank_shortlist: 100
+encoder: {model_name: ViT-B-32, pretrained: laion2b_s34b_b79k}   # actualizar tras elegir en F1
+methods:
+  - {method: fp32}
+  - {method: fp16}
+  - {method: int8}
+  - {method: pq, m: 128, nbits: 8}
+  - {method: pq, m: 64, nbits: 8}
+  - {method: pq, m: 32, nbits: 8}
+  - {method: pq, m: 16, nbits: 8}
+  - {method: pq, m: 8, nbits: 8}
+  - {method: pq, m: 32, nbits: 4}

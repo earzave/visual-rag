@@ -7,6 +7,7 @@ Laboratorio experimental: ¿puede una misma representación discreta (codebook) 
 - [x] F0-T5 revisión de literatura (ADR 0001): hecha sobre abstracts; hallazgos y correcciones al documento
 - [ ] F0-T6 hardware (ADR 0002): correr `research/scripts/hardware_report.py --bench` en tu máquina y pegar el resultado
 - [x] Fase 1 (código listo, falta correr con COCO real): ingesta, CLIP/SigLIP, Qdrant, arnés de evaluación, almacenamiento
+- [x] Fase 2 (código listo, falta correr con datos reales): FP16/INT8/PQ, re-ranking, curva y veredicto H1
 - [ ] Fase 1 DoD: tabla baseline en `results/f1/` y umbrales de la sección 11.2 recalibrados
 
 ## Arranque rápido
@@ -19,6 +20,7 @@ make splits        # results/splits/{splits.csv,duplicates_report.json}
 make ingest        # originales -> MinIO, metadatos -> Postgres (galería)
 make f1-smoke      # baseline con 500 imágenes (requiere extra ml: pip install -e ".[ml,services]")
 make f1            # baseline completo: results/f1/*.json
+make f2            # Fase 2: curva recall vs bytes por embedding + veredicto H1 en results/f2/
 ```
 Consolas: Qdrant http://localhost:6333/dashboard · MinIO http://localhost:9001 · Postgres `make psql`.
 

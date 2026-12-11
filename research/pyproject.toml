@@ -19,7 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 ml = ["torch>=2.3", "torchvision", "open_clip_torch", "transformers", "faiss-cpu", "compressai", "lpips", "scikit-image"]
 services = ["psycopg[binary]", "minio", "fastapi", "uvicorn"]
-dev = ["pytest>=8", "ruff>=0.5"]
+dev = ["pytest>=8", "ruff>=0.5", "faiss-cpu", "matplotlib"]
 
 [project.scripts]
 visualrag-splits = "visualrag.data.build_splits:main"
