@@ -1,0 +1,23 @@
+# Fase 3: referencias de compresión de imágenes (H2). Mismo conjunto de prueba para todos los métodos.
+coco_root: ../data/coco
+splits_csv: ../results/splits/splits.csv
+split: gallery_test
+train_split: train_pool
+out_dir: ../results/f3
+seed: 1234
+n_eval_images: 500          # subconjunto fijo de gallery_test (por semilla)
+lpips: true                 # requiere torch + lpips
+classic:
+  jpeg: [10, 20, 30, 50, 70, 90]
+  webp: [10, 20, 30, 50, 70, 90]
+compressai:                 # requiere torch + compressai y descarga de pesos
+  enabled: true
+  model: bmshj2018-hyperprior
+  qualities: [1, 2, 3, 4, 5, 6]
+vqvae:                      # requiere torch; entrena con train_pool
+  enabled: true
+  image_size: 128
+  codebook_sizes: [256, 1024]
+  n_train: 5000
+  epochs: 10
+  seeds: [0, 1, 2]
